@@ -20,6 +20,8 @@ edit to a draft shows something new.
 - Short, hard-stop sentences that really continue a thought. Join them to the
   sentence before with a comma ("…Father Time, which is the main crux of vibe
   coding.").
+- Filler reactions and cutesy asides added for flavour ("How cool is that?",
+  "(Sorry, Claude.)"). Character should come from the point being made.
 - Colons in sentences. Use a comma instead ("Spoiler, anyone who's played
   chess.").
 
