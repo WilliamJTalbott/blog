@@ -12,6 +12,13 @@ import { join } from 'node:path';
 import { SITE_URL, SITE_NAME, SITE_DESCRIPTION, slugFromFilename, postPath, pageTitle } from '../src/content/site.js';
 import { renderOgImage, svgToPng } from './og-image.js';
 
+// Cloudflare Pages preview deploys (any branch but main) point previews at their own
+// *.pages.dev address, so share cards can be tested before a change hits the real domain.
+const BASE_URL =
+  process.env.CF_PAGES_BRANCH && process.env.CF_PAGES_BRANCH !== 'main' && process.env.CF_PAGES_URL
+    ? process.env.CF_PAGES_URL.replace(/\/$/, '')
+    : SITE_URL;
+
 const attr = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 function readPosts(root) {
@@ -32,8 +39,8 @@ function readPosts(root) {
 }
 
 function headTags({ title, description, path, image, type = 'website' }) {
-  const url = `${SITE_URL}${path}`;
-  const img = `${SITE_URL}${image}`;
+  const url = `${BASE_URL}${path}`;
+  const img = `${BASE_URL}${image}`;
   return [
     `<title>${attr(pageTitle(title))}</title>`,
     `<meta name="description" content="${attr(description)}" />`,
