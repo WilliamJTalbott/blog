@@ -1,0 +1,18 @@
+{
+  // Cloudflare Worker that serves the built site (dist/) at williamtalbott.com.
+  // Deploy: npm run deploy
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "williamtalbott",
+  "compatibility_date": "2026-12-08",
+  "assets": {
+    "directory": "./dist",
+    // Serve /posts/<slug> directly (matches the share links), redirecting /posts/<slug>/ to it.
+    "html_handling": "drop-trailing-slash",
+    // Unknown paths get the app shell; the client router sends them home.
+    "not_found_handling": "single-page-application"
+  },
+  "routes": [
+    { "pattern": "williamtalbott.com", "custom_domain": true },
+    { "pattern": "www.williamtalbott.com", "custom_domain": true }
+  ]
+}
