@@ -33,7 +33,8 @@ excerpt: A quick devlog on building a rain-silhouette blog, testing Gemini 4 Neo
 - **Length:** Flexible—typically 300–750 words for devlogs and thoughts, longer only when the subject earns it.
 - **Paragraphs:** Keep them short (2–4 sentences each). Because each paragraph is its own `data-rain-block`, shorter paragraphs make the scroll-linked rain handoff feel crisp and readable.
 - **Subheadings:** Optional `##` headings are supported for longer posts; keep them brief and plain.
-- **Supported Markdown:** Paragraphs, `##` subheadings, bullet lists (`- `), `**bold**`, `*italic*`, `` `inline code` ``, `[links](https://...)`, and opt-in AI model chips via `[[Model Name]]` (e.g., `[[Gemini 4 Neon]]`, `[[Claude Opus 5.5]]`, `[[Codex]]`). Use `[[...]]` sparingly—usually on the first or key mention of a model.
+- **Supported Markdown:** Paragraphs, `##` subheadings, bullet lists (`- `), `**bold**`, `*italic*`, `` `inline code` ``, `[links](https://...)`, and opt-in AI model chips via `[[Model Name]]`.
+- **Model chips:** Only chip a model's full name, maker or family plus model plus version: `[[Claude Opus 5.5]]`, `[[Gemini 4 Neon]]`. Never chip a short name like Claude, Opus, Opus 5.5, Neon or Codex; leave those as plain text. Chip a model once, on its first full-name mention.
 
 ## Voice & Style
 

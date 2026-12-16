@@ -21,7 +21,7 @@ function escapeHtml(str) {
 
 function formatInline(text) {
   let out = escapeHtml(text);
-  // Opt-in model references: [[Gemini 4 Neon]], [[Claude Opus 5.5]], [[Codex]]
+  // Opt-in model references: [[Gemini 4 Neon]], [[Claude Opus 5.5]] (full names only)
   out = out.replace(/\[\[([^\]]+)\]\]/g, (_, rawLabel) => {
     const label = rawLabel.trim();
     const model = resolveModel(label);
