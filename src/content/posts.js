@@ -4,6 +4,7 @@
  */
 
 import { resolveModel } from './models.js';
+import { slugFromFilename } from './site.js';
 
 const rawModules = import.meta.glob('/posts/*.md', {
   query: '?raw',
@@ -98,6 +99,7 @@ function parsePost(filePath, raw) {
 
   return {
     id: filename,
+    slug: slugFromFilename(filename),
     sortKey: filename,
     title: meta.title,
     date: meta.date,
@@ -115,6 +117,7 @@ export const ABOUT_CONTENT = {
   paragraphs: [
     "I'm William J. Talbott. This is a small corner of the web for short devlogs, experiments, and notes on things I'm building and thinking about.",
     'Everything here is kept intentionally minimal—just a date, a title, and a few paragraphs—framed by a quiet pixelated rain canvas where containers have no borders or fills of their own.',
-    'If you want to reach out, you can email me at <a href="mailto:william@talbott.ws">william@talbott.ws</a>.',
+    // data-email holds the address reversed and split (tld|domain|user); main.js assembles it in the browser.
+    'If you want to reach out, you can email me at <a data-email="ws|talbott|william">(enable JavaScript to see my email)</a>.',
   ],
 };

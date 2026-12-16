@@ -9,6 +9,10 @@
     "preview": "vite preview"
   },
   "devDependencies": {
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/literata": "^5.3.1",
+    "@resvg/resvg-js": "^2.6.2",
+    "satori": "^0.12.2",
     "vite": "^6.3.5"
   }
 }

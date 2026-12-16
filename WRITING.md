@@ -9,6 +9,8 @@ This file defines how posts are written, sized, and formatted for **William J. T
 - Store posts in `posts/` as Markdown files.
 - Name files `YYYY-MM-DD-short-slug.md` (for example: `posts/2026-12-15-building-this-site-with-neon.md`).
 - Posts are automatically loaded and sorted newest-first by filename.
+- A post lives at `/posts/<slug>`, the filename without its date (`/posts/building-this-site-with-neon`). Renaming the file changes the URL and breaks shared links.
+- Each post gets a link-preview image built from its title and date (`build/og-image.js`); the excerpt is the preview description.
 
 ## Required Frontmatter
 

@@ -2,6 +2,7 @@ import './styles.css';
 import { POSTS, ABOUT_CONTENT } from './content/posts.js';
 import { THEMES, BASE_RAIN_PHYSICS } from './rain/spikes.js';
 import { RainEngine } from './rain/engine.js';
+import { postPath, pageTitle } from './content/site.js';
 
 const els = {
   canvas: document.getElementById('rain-canvas'),
@@ -20,9 +21,9 @@ function postCardHtml(post, { featured = false, extraClass = '' } = {}) {
     <article
       class="rain-card ${featured ? 'rain-card--featured' : 'rain-card--standard'} ${extraClass}"
       data-rain-block
-      data-post-id="${post.id}"
+      data-post-slug="${post.slug}"
       tabindex="0"
-      role="button"
+      role="link"
       aria-label="Read ${post.title}"
     >
       <div class="card-meta">
@@ -60,6 +61,7 @@ function mountStage(innerHtml) {
 function renderWriting() {
   activeRoute = { view: 'writing', postId: null };
   updateNavActiveState('writing');
+  document.title = pageTitle();
 
   const [featured, ...rest] = POSTS;
   const restHtml =
@@ -74,24 +76,35 @@ function renderWriting() {
     ${restHtml}
   `);
 
-  els.stage.querySelectorAll('[data-post-id]').forEach((card) => {
-    const id = card.getAttribute('data-post-id');
-    card.addEventListener('click', () => renderPost(id));
+  els.stage.querySelectorAll('[data-post-slug]').forEach((card) => {
+    const path = postPath(card.getAttribute('data-post-slug'));
+    card.addEventListener('click', (e) => {
+      // Cmd/Ctrl/Shift-click opens the post in a new tab, like a normal link
+      if (e.metaKey || e.ctrlKey || e.shiftKey) {
+        window.open(path, '_blank', 'noopener');
+      } else {
+        navigate(path);
+      }
+    });
+    card.addEventListener('auxclick', (e) => {
+      if (e.button === 1) window.open(path, '_blank', 'noopener');
+    });
     card.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        renderPost(id);
+        navigate(path);
       }
     });
   });
 }
 
-function renderPost(postId) {
-  const post = POSTS.find((p) => p.id === postId);
-  if (!post) return;
+function renderPost(slug) {
+  const post = POSTS.find((p) => p.slug === slug);
+  if (!post) return false;
 
-  activeRoute = { view: 'post', postId };
+  activeRoute = { view: 'post', postId: post.id };
   updateNavActiveState('post');
+  document.title = pageTitle(post.title);
 
   mountStage(`
     <article class="article-sheet">
@@ -126,12 +139,14 @@ function renderPost(postId) {
     </article>
   `);
 
-  els.stage.querySelector('[data-back-writing]')?.addEventListener('click', renderWriting);
+  bindBackButton();
+  return true;
 }
 
 function renderAbout() {
   activeRoute = { view: 'about', postId: null };
   updateNavActiveState('about');
+  document.title = pageTitle(ABOUT_CONTENT.title);
 
   mountStage(`
     <article class="article-sheet">
@@ -149,7 +164,47 @@ function renderAbout() {
     </article>
   `);
 
-  els.stage.querySelector('[data-back-writing]')?.addEventListener('click', renderWriting);
+  bindBackButton();
+  revealEmail();
+}
+
+function bindBackButton() {
+  els.stage.querySelector('[data-back-writing]')?.addEventListener('click', () => navigate('/'));
+}
+
+/**
+ * The address never appears whole in the HTML or JS, so scrapers reading the
+ * source don't find it; it's assembled only in the visitor's browser.
+ */
+function revealEmail() {
+  els.stage.querySelectorAll('[data-email]').forEach((el) => {
+    const [user, ...host] = el.getAttribute('data-email').split('|').reverse();
+    const address = `${user}${String.fromCharCode(64)}${host.join('.')}`;
+    el.textContent = address;
+    el.setAttribute('href', `mai${'lto'}:${address}`);
+  });
+}
+
+/** Render whatever the current URL points at. */
+function route() {
+  const path = window.location.pathname.replace(/\/+$/, '') || '/';
+  const postMatch = path.match(/^\/posts\/([^/]+)$/);
+
+  if (path === '/about') {
+    renderAbout();
+  } else if (postMatch && renderPost(decodeURIComponent(postMatch[1]))) {
+    // rendered
+  } else {
+    if (path !== '/') history.replaceState(null, '', '/');
+    renderWriting();
+  }
+}
+
+function navigate(path) {
+  if (path !== window.location.pathname) {
+    history.pushState(null, '', path);
+  }
+  route();
 }
 
 function refreshControlButtons() {
@@ -199,7 +254,7 @@ function bindEvents() {
   els.brandLink.addEventListener('click', (e) => {
     e.preventDefault();
     if (activeRoute.view !== 'writing') {
-      renderWriting();
+      navigate('/');
     } else {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -209,7 +264,7 @@ function bindEvents() {
     link.addEventListener('click', (e) => {
       e.preventDefault();
       if (activeRoute.view !== 'writing') {
-        renderWriting();
+        navigate('/');
       } else {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
@@ -220,7 +275,7 @@ function bindEvents() {
     link.addEventListener('click', (e) => {
       e.preventDefault();
       if (activeRoute.view !== 'about') {
-        renderAbout();
+        navigate('/about');
       }
     });
   });
@@ -234,6 +289,8 @@ function bindEvents() {
     engine.setRainEnabled(!engine.rainEnabled);
     refreshControlButtons();
   });
+
+  window.addEventListener('popstate', route);
 
   // Shortcuts: T toggles theme, B toggles debug collider boxes
   window.addEventListener('keydown', (e) => {
@@ -254,7 +311,7 @@ function init() {
   window.scrollTo(0, 0);
 
   applyTheme(activeThemeId);
-  renderWriting();
+  route();
 
   engine = new RainEngine(els.canvas, buildRainConfig());
   engine.debugStroke = THEMES[activeThemeId].debugStroke;
