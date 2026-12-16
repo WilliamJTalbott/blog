@@ -16,7 +16,7 @@ const require = createRequire(import.meta.url);
 const font = (pkg, file) => readFileSync(require.resolve(`@fontsource/${pkg}/files/${file}`));
 
 const FONTS = [
-  { name: 'Literata', data: font('literata', 'literata-latin-500-normal.woff'), weight: 500, style: 'normal' },
+  { name: 'Newsreader', data: font('newsreader', 'newsreader-latin-500-normal.woff'), weight: 500, style: 'normal' },
   { name: 'JetBrains Mono', data: font('jetbrains-mono', 'jetbrains-mono-latin-400-normal.woff'), weight: 400, style: 'normal' },
 ];
 
@@ -50,7 +50,7 @@ function titleSize(title) {
 
 /** Rough greedy wrap so we know where the (invisible) text block ends. */
 function estimateBlock(title, size) {
-  const charW = size * 0.53;
+  const charW = size * 0.49; // Newsreader average glyph width
   const words = title.split(/\s+/);
   const lines = [];
   let line = '';
@@ -147,7 +147,7 @@ export async function renderOgImage({ title, eyebrow, seed = title }) {
               {
                 type: 'div',
                 props: {
-                  style: { fontFamily: 'Literata', fontWeight: 500, fontSize: size, lineHeight: 1.12, color: T.text, letterSpacing: -0.5, textWrap: 'balance' },
+                  style: { fontFamily: 'Newsreader', fontWeight: 500, fontSize: size, lineHeight: 1.12, color: T.text, letterSpacing: -0.5, textWrap: 'balance' },
                   children: title,
                 },
               },
