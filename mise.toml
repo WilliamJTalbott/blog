@@ -1,0 +1,14 @@
+# Project palette: the standard way to run, look at and check this project.
+# See ~/Projects/personal/AGENTS.md. Every task needs a description.
+
+[tasks.setup]
+description = "Install dependencies"
+run = "npm ci"
+
+[tasks.dev]
+description = "Dev server with live reload at http://localhost:5173"
+run = "npm run dev"
+
+[tasks.verify]
+description = "After any change: the site builds"
+run = "npm run build"

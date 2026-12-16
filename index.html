@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+  <!--
+    THESIS: Minimal personal blog on Pure Minimal Atrium Wall (54/46 split, 3px 8° Pure Rainshadow with classic pixel shimmer and uniform-pixel split-arc-land-fade water droplets) and a persistent left-aligned margin rail across all pages.
+    OWN-WORLD: Dark (Slate & Mist) and Light (Warm Parchment) with Literata serif, Public Sans body, and JetBrains Mono metadata.
+    STORY: Visitors browse short posts, read articles, and visit About with the persistent right rail aligned horizontally to the left column's typographic grid.
+    FIRST VIEWPORT: Flush left reading spine (featured post + minimal date/title/excerpt entries) horizontally aligned with the sticky right-side nav, title, subtitle, and Theme/Rain buttons.
+    FORM: Clean, locked Atrium Wall personal blog prototype.
+  -->
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>William J. Talbott</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400&family=Public+Sans:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <canvas id="rain-canvas" aria-hidden="true"></canvas>
+
+    <div class="page-shell">
+      <div class="layout-atrium">
+        <main id="content-stage" class="atrium-spine" aria-live="polite"></main>
+
+        <aside class="right-rail" data-rain-collider="sheet" aria-label="Site navigation and controls">
+          <nav class="site-nav" aria-label="Primary">
+            <a href="#writing" class="nav-link is-current" data-nav="writing">Writing</a>
+            <a href="#about" class="nav-link" data-nav="about">About</a>
+          </nav>
+
+          <div class="site-brand">
+            <a href="#writing" class="site-title-link" id="brand-link">
+              <h1 class="site-title">William J. Talbott</h1>
+            </a>
+            <p class="site-subtitle">Notes on software I'm building, tools and models I'm testing, and whatever else I've been thinking about lately.</p>
+          </div>
+
+          <div class="ctrl-group" id="ctrl-group">
+            <button
+              type="button"
+              class="ctrl-btn"
+              id="btn-theme"
+              aria-label="Switch to light theme"
+              title="Switch theme [T]"
+            ></button>
+            <button
+              type="button"
+              class="ctrl-btn"
+              id="btn-rain"
+              aria-label="Turn rain off"
+              title="Toggle rain on/off"
+            ></button>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
