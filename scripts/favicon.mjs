@@ -19,7 +19,7 @@ const SPRITE = [
 const SIZE = 16; // a true 16px grid: whole pixels at 16, clean 2×2 blocks at 32
 const CELL = 1;
 // One solid colour per drop; the mirrored (2nd and 4th) drops are a shade darker.
-const COLORS = ['#8cb8d8', '#6a93b3'];
+const COLORS = ['#a9d0ec', '#4f7896'];
 
 const spriteW = SPRITE[0].length; // 3 cells
 const spriteH = SPRITE.length; // 8 cells
