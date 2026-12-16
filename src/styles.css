@@ -158,6 +158,8 @@ body {
   letter-spacing: -0.02em;
   color: var(--text);
   transition: color 160ms ease;
+  /* Even out multi-line titles instead of leaving one word on the last line */
+  text-wrap: balance;
 }
 
 .rain-card:hover .card-title {
@@ -187,6 +189,7 @@ body {
   line-height: 1.6;
   color: var(--text-muted);
   max-width: 56ch;
+  text-wrap: pretty;
 }
 
 .atrium-index {
@@ -417,6 +420,7 @@ body {
   font-weight: 500;
   line-height: 1.14;
   letter-spacing: -0.025em;
+  text-wrap: balance;
 }
 
 .article-body {
@@ -434,6 +438,7 @@ body {
   line-height: 1.25;
   letter-spacing: -0.02em;
   color: var(--text);
+  text-wrap: balance;
   will-change: opacity;
 }
 
@@ -445,6 +450,7 @@ body {
   line-height: 1.78;
   color: var(--text);
   will-change: opacity;
+  text-wrap: pretty;
 }
 
 .article-para code {

@@ -147,7 +147,7 @@ export async function renderOgImage({ title, eyebrow, seed = title }) {
               {
                 type: 'div',
                 props: {
-                  style: { fontFamily: 'Literata', fontWeight: 500, fontSize: size, lineHeight: 1.12, color: T.text, letterSpacing: -0.5 },
+                  style: { fontFamily: 'Literata', fontWeight: 500, fontSize: size, lineHeight: 1.12, color: T.text, letterSpacing: -0.5, textWrap: 'balance' },
                   children: title,
                 },
               },
