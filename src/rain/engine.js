@@ -214,9 +214,16 @@ export class RainEngine {
       });
     }
     // Pick the active reading lead symmetrically for both down- and up-scrolling:
-    // the first block whose bottom is still inside the upper reading band (>= 90px from top).
+    // the first block that hasn't started fading out at the top (top past the
+    // shelter fade's midpoint), so the lead always matches what looks un-dimmed.
+    // A block taller than the reading band falls back to the first block still
+    // reaching into it (bottom >= 90px from top).
     const nextLeads = new Set();
-    const leadIndex = blocks.findIndex((b) => b.bottom >= 90 && b.top <= this.height - 48);
+    const LEAD_TOP = 13; // midpoint of the top shelter fade, smoothstep(-24, 50)
+    let leadIndex = blocks.findIndex((b) => b.top >= LEAD_TOP && b.top <= this.height - 48);
+    if (leadIndex === -1) {
+      leadIndex = blocks.findIndex((b) => b.bottom >= 90 && b.top <= this.height - 48);
+    }
     if (leadIndex !== -1) {
       const leadEl = blocks[leadIndex].el;
       nextLeads.add(leadEl);
