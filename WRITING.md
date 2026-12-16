@@ -37,6 +37,8 @@ excerpt: A quick devlog on building a rain-silhouette blog, testing Gemini 4 Neo
 
 ## Voice & Style
 
+Read `VOICE.md` first: it's William's own list of what he likes and doesn't in his writing, and it wins over this section.
+
 - **First-person, plain, and honest.** Write the way William actually talks about what he's building—no hype, no corporate polish, no "In today's fast-paced world" intros.
 - **Show concrete specifics** (what worked, what felt off, what changed) instead of vague summaries.
 - **Skip internal jargon and meta wrap-ups.** Don't name internal layout/code concepts that don't mean anything to a reader, and end cleanly when the thought is done.
