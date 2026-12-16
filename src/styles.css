@@ -138,6 +138,10 @@ body {
 
 .rain-card--featured {
   padding: var(--top-pad) 30px 28px;
+  /* Hug the text, so the rain's dry patch and splash line match the block */
+  align-self: flex-start;
+  width: fit-content;
+  max-width: min(100%, calc(34rem + 60px));
 }
 
 .card-meta {
@@ -171,13 +175,14 @@ body {
   font-size: clamp(1.85rem, 3.2vw, 2.75rem);
   line-height: 1.07;
   letter-spacing: -0.03em;
-  max-width: 15ch;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 
+/* Title and excerpt share the card's width, so their right edges line up */
 .atrium-roof .card-excerpt {
-  font-size: 1rem;
-  line-height: 1.64;
+  font-size: 1.06rem;
+  line-height: 1.62;
+  max-width: none;
 }
 
 .rain-card--standard .card-title {
