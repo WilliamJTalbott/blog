@@ -202,6 +202,9 @@ body {
   display: flex;
   flex-direction: column;
   gap: 34px;
+  /* Pull the list a little closer to the featured post: the page gap plus both
+     cards' padding left ~94px of air, which read as two separate sections */
+  margin-top: -18px;
 }
 
 /* =========================================================================
