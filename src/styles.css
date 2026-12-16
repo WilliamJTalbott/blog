@@ -25,6 +25,19 @@
   --eyebrow-gap: 10px;
 }
 
+/* Light tokens for the first paint; the inline script in index.html sets data-theme
+   before anything renders, so light-mode visitors never see a dark flash. */
+:root[data-theme='light'] {
+  --bg: #f2efe9;
+  --text: #1c2026;
+  --text-muted: #5b636e;
+  --text-faint: #8b9199;
+  --accent: #4a6278;
+  --accent-soft: rgba(74, 98, 120, 0.09);
+  --control-border: rgba(74, 98, 120, 0.24);
+  --control-hover: rgba(74, 98, 120, 0.08);
+}
+
 html {
   background-color: var(--bg);
   color: var(--text);

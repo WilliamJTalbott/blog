@@ -12,7 +12,26 @@ const els = {
   btnRain: document.getElementById('btn-rain'),
 };
 
-let activeThemeId = 'dark';
+let activeThemeId = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+
+/** Per-visitor settings. Storage can be blocked (private mode), so never let it throw. */
+const prefs = {
+  get(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  },
+  set(key, value) {
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      /* not saved; the setting still applies for this visit */
+    }
+  },
+};
+const systemLight = window.matchMedia('(prefers-color-scheme: light)');
 let activeRoute = { view: 'writing', postId: null };
 let engine = null;
 
@@ -232,6 +251,7 @@ function applyTheme(themeId) {
   const theme = THEMES[themeId];
   if (!theme) return;
   activeThemeId = themeId;
+  document.documentElement.dataset.theme = themeId;
 
   const root = document.documentElement.style;
   root.setProperty('--bg', theme.bg);
@@ -247,6 +267,22 @@ function applyTheme(themeId) {
 
   if (engine) {
     engine.setConfig(buildRainConfig(), { debugStroke: theme.debugStroke });
+  }
+}
+
+function toggleTheme() {
+  const next = activeThemeId === 'dark' ? 'light' : 'dark';
+  applyTheme(next);
+  // Picking the system's own mode clears the override, so the site follows the system again
+  const systemTheme = systemLight.matches ? 'light' : 'dark';
+  if (next === systemTheme) {
+    try {
+      localStorage.removeItem('theme');
+    } catch {
+      /* ignore */
+    }
+  } else {
+    prefs.set('theme', next);
   }
 }
 
@@ -280,14 +316,18 @@ function bindEvents() {
     });
   });
 
-  els.btnTheme.addEventListener('click', () => {
-    applyTheme(activeThemeId === 'dark' ? 'light' : 'dark');
-  });
+  els.btnTheme.addEventListener('click', toggleTheme);
 
   els.btnRain.addEventListener('click', () => {
     if (!engine) return;
     engine.setRainEnabled(!engine.rainEnabled);
+    prefs.set('rain', engine.rainEnabled ? 'on' : 'off');
     refreshControlButtons();
+  });
+
+  // Follow the system's light/dark mode until the visitor picks one themselves
+  systemLight.addEventListener('change', (e) => {
+    if (!prefs.get('theme')) applyTheme(e.matches ? 'light' : 'dark');
   });
 
   window.addEventListener('popstate', route);
@@ -297,7 +337,7 @@ function bindEvents() {
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
     const key = e.key.toLowerCase();
     if (key === 't') {
-      applyTheme(activeThemeId === 'dark' ? 'light' : 'dark');
+      toggleTheme();
     } else if (key === 'b' && engine) {
       engine.setDebug(!engine.showDebug);
     }
@@ -315,6 +355,7 @@ function init() {
 
   engine = new RainEngine(els.canvas, buildRainConfig());
   engine.debugStroke = THEMES[activeThemeId].debugStroke;
+  if (prefs.get('rain') === 'off') engine.setRainEnabled(false);
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   if (reducedMotion.matches) {
