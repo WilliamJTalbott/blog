@@ -115,9 +115,8 @@ export const POSTS = Object.entries(rawModules)
 export const ABOUT_CONTENT = {
   title: 'About',
   paragraphs: [
-    "I'm William, a software developer early in my career. Most of my free time goes into side projects, and into testing new AI models and coding tools to see how they hold up on real work, not just demos.",
+    "I'm William, a software maker early in my career. Most of my free time goes into side projects, and into testing new AI models and coding tools to see how they hold up on real work, not just demos.",
     "This is where I write that up: what I built, what worked, what didn't, and whatever I've been thinking about along the way. Posts are short on purpose.",
-    'The rain is part of the site. Move your cursor through it and it will keep you dry, press <kbd>T</kbd> to switch themes, or turn it off with the Clear button.',
     // data-email holds the address reversed and split (tld|domain|user); main.js assembles it in the browser.
     'If you want to reach out, email me at <a data-email="ws|talbott|william">(enable JavaScript to see my email)</a>.',
   ],
