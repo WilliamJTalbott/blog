@@ -381,7 +381,7 @@ body {
 }
 
 .article-head {
-  padding: var(--top-pad) 30px 18px;
+  padding: var(--top-pad) 30px 4px;
   will-change: opacity;
 }
 
