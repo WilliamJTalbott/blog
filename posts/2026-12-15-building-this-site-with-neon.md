@@ -18,6 +18,6 @@ Honestly, it's wild how good Neon is. It feels like the first really strong Goog
 
 Having a second subscription has also been a breath of fresh air, with more headroom overall and usage limits on Neon that feel generous so far.
 
-The fun part is that the Antigravity subscription bundles Claude and even some [[Codex]] usage alongside Neon. So Neon can hand design work off to [[Claude Opus 5.5]] without draining my personal Claude subscription, which is a pretty nice trick to keep in my pocket.
+The fun part is that the Antigravity subscription bundles [[Claude]] and even some [[Codex]] usage alongside Neon. So Neon can hand design work off to [[Opus 5.5]] without draining my personal [[Claude]] subscription, which is a pretty nice trick to keep in my pocket.
 
 So far, so good. If Neon stays this steady when the problems get harder, it's going to earn a permanent spot in my daily workflow. But you don't have to take my word for it. You're reading this on a site Neon built, so judge it for yourself.
