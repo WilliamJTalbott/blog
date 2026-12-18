@@ -74,15 +74,13 @@ export const BASE_RAIN_PHYSICS = {
   shadowStyle: 'harshPixel',
   transitionMode: 'porosity',
   // Single-column (phone) rain: see layeredQuery in engine.js.
-  // count is drops on a 390x844 screen; backdrop values scale speed and dropLength.
+  // bright and backdrop are drops on a 390x844 screen.
   layered: {
-    count: 170,
-    brightShare: 0.6,
+    bright: 24,
+    backdrop: 34,
     backdropSpeed: 0.55,
     backdropLength: 2,
-    splashScale: 1.3,
-    // How often a bright drop breaks on a ledge instead of passing it
-    catchChance: { title: 0.7, lead: 0.65, text: 0.45 },
+    splashScale: 1.2,
   },
 };
 

@@ -20,9 +20,9 @@ const smoothstep = (e0, e1, x) => {
 
 // In the single-column layout text fills the screen, so there is no open air to
 // rain through. There the rain is "layered" instead: the canvas sits behind the
-// text with a faint backdrop, while bright drops break on ledges (titles, subheads,
-// paragraphs) and fall in front of blocks that are fading out, on a second canvas
-// above the text. Matches the CSS breakpoint.
+// text with a sparse, faint backdrop. Bright drops fall in front of blocks that are
+// fading out (on a second canvas above the text) and all break on the first block
+// still being read, so the rain stops where the reader is. Matches the CSS breakpoint.
 const layeredQuery = window.matchMedia('(max-width: 920px)');
 
 // What bright drops can land on in layered mode
@@ -326,11 +326,9 @@ export class RainEngine {
     if (header) {
       const r = header.getBoundingClientRect();
       addText(r, 1);
-      if (r.bottom > 0) {
-        next.push(this._ledge(header, r.top, r.left, r.right, r.bottom, 0.12));
-      }
     }
 
+    const shelters = new Map(blocks.map((b) => [b.el, b.shelter]));
     const range = document.createRange();
     for (const el of document.querySelectorAll(LEDGE_SELECTOR)) {
       const box = el.getBoundingClientRect();
@@ -349,19 +347,22 @@ export class RainEngine {
         right = Math.max(right, line.right);
       }
       if (top === Infinity || top < 4) continue;
-      const { title, lead, text } = this.config.layered.catchChance;
-      const isText = el.matches('.article-para, .article-list-item');
-      const chance = !isText ? title : el.classList.contains('is-rain-lead') ? lead : text;
-      next.push(this._ledge(el, box.top, left, right, top + 1, chance));
+      // Titles catch rain only where their text is. Paragraphs catch all of it, even
+      // off-screen, or slanted drops would drift in from the side below the roof.
+      if (el.matches('.article-para, .article-list-item')) {
+        left = -Infinity;
+        right = Infinity;
+      }
+      const shelter = shelters.get(el.closest('[data-rain-block]')) ?? 1;
+      next.push(this._ledge(el, box.top, left, right, top + 1, shelter));
     }
   }
 
-  _ledge(el, anchorTop, left, right, top, catchChance) {
+  _ledge(el, anchorTop, left, right, top, shelter) {
     return {
-      id: el, // stable across syncs, so a drop decides only once per ledge
+      id: el,
       el,
       anchorTop,
-      catchChance,
       left,
       right,
       effectiveRight: right,
@@ -369,7 +370,7 @@ export class RainEngine {
       bottom: top + 1,
       width: right - left,
       height: 1,
-      shelter: 1,
+      shelter,
       isPermanent: true,
       hovered: false,
     };
@@ -385,7 +386,9 @@ export class RainEngine {
   _targetDropCount() {
     if (this.layered) {
       const area = (this.width * this.canvasHeight) / (390 * 844);
-      return Math.round(this.config.layered.count * clamp(area, 0.7, 2.6) * (this.config.density / 1.3));
+      const scale = clamp(area, 0.7, 2.6) * (this.config.density / 1.3);
+      this._brightTarget = Math.round(this.config.layered.bright * scale);
+      return this._brightTarget + Math.round(this.config.layered.backdrop * scale);
     }
     const areaFactor = (this.width * this.height) / (1280 * 800);
     const base = 185 * clamp(areaFactor, 0.55, 2.2);
@@ -424,9 +427,14 @@ export class RainEngine {
     }
   }
 
+  _brightCount() {
+    return this.drops.reduce((n, d) => n + (d.backdrop ? 0 : 1), 0);
+  }
+
   _recycleDrop(index) {
     if (this.rainEnabled) {
-      this.drops[index] = this._createSkyDrop();
+      // Keep the layer: bright drops live shorter, so a fresh pick would thin them out
+      this.drops[index] = this._createSkyDrop(this.drops[index].backdrop);
     } else {
       this.drops.splice(index, 1);
     }
@@ -463,10 +471,9 @@ export class RainEngine {
     return false;
   }
 
-  _createSkyDrop() {
+  _createSkyDrop(backdrop = this.layered && this._brightCount() >= this._brightTarget) {
     const slantRad = (this.config.slantDeg * Math.PI) / 180;
     const speedJitter = 0.8 + Math.random() * 0.4;
-    const backdrop = this.layered && Math.random() > this.config.layered.brightShare;
     const speedScale = backdrop ? this.config.layered.backdropSpeed : 1;
     const lengthScale = backdrop ? this.config.layered.backdropLength : 1;
     const vy = this.config.speed * speedJitter * speedScale;
@@ -727,13 +734,9 @@ export class RainEngine {
 
       if (this.layered) {
         for (const c of d.backdrop ? [] : this.colliders) {
-          if (y0 > c.top || y1 < c.top || d.passed.has(c.id)) continue;
+          if (y0 > c.top || y1 < c.top || d.frontness > c.shelter) continue;
           const ix = x0 + (x1 - x0) * ((c.top - y0) / (y1 - y0 || 1));
           if (ix < c.left || ix > c.right) continue;
-          if (Math.random() > c.catchChance) {
-            d.passed.add(c.id);
-            continue;
-          }
           this._spawnSplash(ix, c.top, 0, -1, c, this.config.layered.splashScale);
           hit = true;
           break;
