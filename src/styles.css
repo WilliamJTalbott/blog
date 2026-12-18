@@ -700,8 +700,19 @@ body {
   .ctrl-btn {
     position: relative;
     flex: none;
-    width: 72px; /* fits the longest label, so toggling never shifts the buttons */
-    padding-inline: 0;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+  }
+
+  /* Just the squares here; the buttons' names stay in aria-label */
+  .ctrl-btn .px-dot + span {
+    display: none;
+  }
+
+  .ctrl-btn .px-dot {
+    width: 8px;
+    height: 8px;
   }
 
   /* Taller tap area without moving anything */
@@ -751,18 +762,5 @@ body {
 
   .article-list-item::before {
     left: 20px;
-  }
-}
-
-/* Too narrow for the name and both labels: keep just the dots (names stay in aria-label) */
-@media (max-width: 359px) {
-  .ctrl-btn {
-    width: 34px;
-    height: 34px;
-    padding: 0;
-  }
-
-  .ctrl-btn .px-dot + span {
-    display: none;
   }
 }
