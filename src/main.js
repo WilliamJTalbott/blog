@@ -117,6 +117,18 @@ function renderWriting() {
   });
 }
 
+function renderBlock(block) {
+  if (block.type === 'heading') {
+    return `<h2 class="article-subhead" data-rain-block>${block.html}</h2>`;
+  }
+  if (block.type === 'list') {
+    return `<ul class="article-list">${block.items
+      .map((item) => `<li class="article-list-item" data-rain-block>${item}</li>`)
+      .join('')}</ul>`;
+  }
+  return `<p class="article-para" data-rain-block>${block.html}</p>`;
+}
+
 function renderPost(slug) {
   const post = POSTS.find((p) => p.slug === slug);
   if (!post) return false;
@@ -124,6 +136,11 @@ function renderPost(slug) {
   activeRoute = { view: 'post', postId: post.id };
   updateNavActiveState('post');
   document.title = pageTitle(post.title);
+
+  // The last block shares a wrapper with the footer so the scroll can end on it
+  // (.article-close in styles.css).
+  const blocks = post.blocks.map(renderBlock);
+  const lastBlock = blocks.pop() ?? '';
 
   mountStage(`
     <article class="article-sheet">
@@ -137,26 +154,17 @@ function renderPost(slug) {
         <h1>${post.title}</h1>
       </header>
       <div class="article-body">
-        ${post.blocks
-          .map((block) => {
-            if (block.type === 'heading') {
-              return `<h2 class="article-subhead" data-rain-block>${block.html}</h2>`;
-            }
-            if (block.type === 'list') {
-              return `<ul class="article-list">${block.items
-                .map((item) => `<li class="article-list-item" data-rain-block>${item}</li>`)
-                .join('')}</ul>`;
-            }
-            return `<p class="article-para" data-rain-block>${block.html}</p>`;
-          })
-          .join('')}
+        ${blocks.join('')}
+        <div class="article-close">
+          ${lastBlock}
+          <footer class="article-end" data-article-end>
+            <span>Thanks for reading.</span>
+            <svg class="article-end-face" viewBox="0 0 11 11" aria-hidden="true">
+              <path fill-rule="evenodd" d="M2 0h7v1h1v1h1v7h-1v1H9v1H2v-1H1V9H0V2h1V1h1zM3 3v2h1V3zM7 3v2h1V3zM2 6v1h1v1h5V7h1V6H8v1H3V6z" />
+            </svg>
+          </footer>
+        </div>
       </div>
-      <footer class="article-end" data-article-end>
-        <span>Thanks for reading.</span>
-        <svg class="article-end-face" viewBox="0 0 11 11" aria-hidden="true">
-          <path fill-rule="evenodd" d="M2 0h7v1h1v1h1v7h-1v1H9v1H2v-1H1V9H0V2h1V1h1zM3 3v2h1V3zM7 3v2h1V3zM2 6v1h1v1h5V7h1V6H8v1H3V6z" />
-        </svg>
-      </footer>
     </article>
   `);
 

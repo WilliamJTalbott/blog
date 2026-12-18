@@ -55,7 +55,9 @@ body {
   background-color: var(--bg);
   color: var(--text);
   overflow-x: hidden;
-  padding-bottom: 96px;
+  --page-pad-bottom: 96px;
+  --shell-pad-bottom: 110px;
+  padding-bottom: var(--page-pad-bottom);
 }
 
 /* Fixed Full-Viewport Pixel Rain Canvas */
@@ -75,7 +77,7 @@ body {
   z-index: 2;
   max-width: 1220px;
   margin: 0 auto;
-  padding: 56px clamp(24px, 4.5vw, 64px) 110px;
+  padding: 56px clamp(24px, 4.5vw, 64px) var(--shell-pad-bottom);
 }
 
 /* =========================================================================
@@ -506,16 +508,22 @@ body {
   background: var(--accent);
 }
 
-/* Typewriter-style bottom scroll cushion + quiet "Thanks for reading." reveal */
+/* Last block + footer. One screen tall, less the padding below it and a gap, so
+   the scroll always ends with the last block resting --end-gap from the top,
+   whatever its length. Keep the gap under ~60px: the block before it has to
+   clear the top for the last one to become the reading lead (engine.js). */
+.article-close {
+  --end-gap: 55px;
+  box-sizing: border-box;
+  min-height: calc(100vh - var(--page-pad-bottom) - var(--shell-pad-bottom) - var(--end-gap));
+}
+
+/* Quiet "Thanks for reading." reveal */
 .article-end {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 56px 30px 0;
-  /* Tall enough that even a one-line final paragraph can scroll up to the
-     reading-lead line (engine.js), but no taller: the page's own bottom
-     padding adds ~200px more, and the end of the post must stay on screen. */
-  min-height: calc(100vh - 300px);
   align-items: flex-start;
   font-family: var(--font-mono);
   font-size: 0.78rem;
@@ -642,8 +650,12 @@ body {
 }
 
 @media (max-width: 600px) {
+  body {
+    --shell-pad-bottom: 96px;
+  }
+
   .page-shell {
-    padding: 28px 18px 96px;
+    padding: 28px 18px var(--shell-pad-bottom);
   }
 
   .rain-card,
