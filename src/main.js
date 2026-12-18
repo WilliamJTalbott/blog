@@ -153,7 +153,7 @@ function renderPost(slug) {
       </div>
       <footer class="article-end" data-article-end>
         <svg class="article-end-face" viewBox="0 0 11 11" aria-hidden="true">
-          <path fill-rule="evenodd" d="M3.5 0h4A3.5 3.5 0 0 1 11 3.5v4A3.5 3.5 0 0 1 7.5 11h-4A3.5 3.5 0 0 1 0 7.5v-4A3.5 3.5 0 0 1 3.5 0zM3 3v2h1V3zM7 3v2h1V3zM2 6v1h1v1h5V7h1V6H8v1H3V6z" />
+          <path fill-rule="evenodd" d="M2 0h7v1h1v1h1v7h-1v1H9v1H2v-1H1V9H0V2h1V1h1zM3 3v2h1V3zM7 3v2h1V3zM2 6v1h1v1h5V7h1V6H8v1H3V6z" />
         </svg>
         <span>Thanks for reading.</span>
       </footer>
