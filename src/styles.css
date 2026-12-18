@@ -730,6 +730,8 @@ body {
   /* The header's Writing link sits right above, so the back button shrinks to an
      arrow beside the date. About has no date and needs no way back, so no row. */
   .article-eyebrow {
+    position: relative;
+    width: fit-content;
     justify-content: flex-start;
     gap: 8px;
   }
@@ -740,15 +742,19 @@ body {
   }
 
   .article-back {
-    position: relative;
     -webkit-tap-highlight-color: transparent;
   }
 
-  /* Bigger tap area without moving anything */
+  /* The arrow's tap area covers the date too, plus some room around both */
   .article-back::after {
     content: '';
     position: absolute;
     inset: -12px -16px -12px -20px;
+    cursor: pointer;
+  }
+
+  .article-eyebrow:has(.article-back:active) {
+    color: var(--accent);
   }
 }
 
