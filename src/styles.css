@@ -715,6 +715,13 @@ body {
     grid-column: 1;
     grid-row: 2;
   }
+
+  /* The header's Writing link sits right above, so the back button is redundant.
+     That leaves the date on the left, as on the home page, or nothing (About). */
+  .article-back,
+  .article-eyebrow:not(:has(> span)) {
+    display: none;
+  }
 }
 
 @media (max-width: 600px) {
