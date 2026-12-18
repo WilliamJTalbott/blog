@@ -687,6 +687,13 @@ body {
     padding: 10px 0;
   }
 
+  /* On a post, Writing is the way back: an arrow where the current-page square would be */
+  body[data-view='post'] [data-nav='writing']::before {
+    content: '←';
+    content: '←' / ''; /* decorative, so screen readers skip it */
+    color: var(--accent);
+  }
+
   .site-subtitle {
     grid-area: 3 / 1 / auto / -1;
     padding-top: 10px;
