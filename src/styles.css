@@ -531,12 +531,14 @@ body {
   transform: translateY(0);
 }
 
-.article-end-dot {
-  width: 6px;
-  height: 6px;
-  margin-top: 6px;
-  background: var(--accent);
-  opacity: 0.65;
+/* Pixel smiley: the accent square with a face cut out, one unit per pixel */
+.article-end-face {
+  width: 11px;
+  height: 11px;
+  margin-top: 4px;
+  fill: var(--accent);
+  shape-rendering: crispEdges;
+  opacity: 0.8;
   flex-shrink: 0;
 }
 

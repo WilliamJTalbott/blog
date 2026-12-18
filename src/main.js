@@ -152,7 +152,9 @@ function renderPost(slug) {
           .join('')}
       </div>
       <footer class="article-end" data-article-end>
-        <span class="article-end-dot" aria-hidden="true"></span>
+        <svg class="article-end-face" viewBox="0 0 11 11" aria-hidden="true">
+          <path fill-rule="evenodd" d="M0 0h11v11H0zM3 3v2h1V3zM7 3v2h1V3zM2 6v1h1v1h5V7h1V6H8v1H3V6z" />
+        </svg>
         <span>Thanks for reading.</span>
       </footer>
     </article>
