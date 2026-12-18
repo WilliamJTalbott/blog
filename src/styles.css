@@ -336,6 +336,7 @@ body {
   line-height: 1.4;
   letter-spacing: 0.02em;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
   transition:
     color 150ms ease,
     border-color 150ms ease,
@@ -343,7 +344,6 @@ body {
     box-shadow 120ms ease;
 }
 
-.ctrl-btn:hover,
 .ctrl-btn:focus-visible {
   color: var(--text);
   border-color: var(--accent);
@@ -352,9 +352,24 @@ body {
   outline: none;
 }
 
+/* Touch screens keep :hover on after a tap, which would leave the button looking stuck */
+@media (hover: hover) {
+  .ctrl-btn:hover {
+    color: var(--text);
+    border-color: var(--accent);
+    box-shadow: 2px 2px 0 var(--accent);
+    transform: translate(1px, 1px);
+  }
+}
+
 .ctrl-btn:active {
   box-shadow: 0 0 0 var(--accent);
   transform: translate(3px, 3px);
+}
+
+/* Phone header only; wider screens use the dot and label */
+.ctrl-icon {
+  display: none;
 }
 
 /* Crisp 6x6 pixel indicator inside buttons */
@@ -702,26 +717,31 @@ body {
     inset: -5px;
   }
 
-  .ctrl-btn .px-dot + span {
+  .ctrl-btn > span {
     display: none;
   }
 
-  .ctrl-btn .px-dot {
-    width: 10px;
-    height: 10px;
+  /* 11 units at 1.5px each, like .article-end-face */
+  .ctrl-icon {
+    display: block;
+    width: 16.5px;
+    height: 16.5px;
+    fill: currentColor;
+    shape-rendering: crispEdges;
   }
 
-  /* Three pixel raindrops, faded while the rain is off */
-  #btn-rain .px-dot {
-    width: 2px;
-    height: 6px;
-    border: 0;
-    background: currentColor;
-    box-shadow: -5px -3px 0 currentColor, 5px 3px 0 currentColor;
+  /* Rain on: lit and held down. Rain off: raised and muted, with a struck-out icon. */
+  #btn-rain[aria-pressed='true'] {
+    color: var(--accent);
+    background: var(--accent-soft);
+    box-shadow: 1px 1px 0 var(--control-border);
+    transform: translate(2px, 2px);
   }
 
-  #btn-rain[aria-pressed='false'] .px-dot {
-    opacity: 0.35;
+  .ctrl-btn:active,
+  #btn-rain[aria-pressed='true']:active {
+    box-shadow: 0 0 0 var(--accent);
+    transform: translate(3px, 3px);
   }
 
   .atrium-spine {

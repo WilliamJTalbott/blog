@@ -2,6 +2,7 @@ import './styles.css';
 import { POSTS, ABOUT_CONTENT } from './content/posts.js';
 import { THEMES, BASE_RAIN_PHYSICS } from './rain/spikes.js';
 import { RainEngine } from './rain/engine.js';
+import { pixelIcon } from './icons.js';
 import { postPath, pageTitle } from './content/site.js';
 
 const els = {
@@ -242,12 +243,12 @@ function refreshControlButtons() {
   const rainOn = engine ? engine.rainEnabled : true;
   const themeNext = isDark ? 'Light' : 'Dark';
 
-  els.btnTheme.innerHTML = `<span class="px-dot px-dot--half" aria-hidden="true"></span><span>${themeNext}</span>`;
-  els.btnRain.innerHTML = `<span class="px-dot ${rainOn ? 'px-dot--filled' : ''}" aria-hidden="true"></span><span>${rainOn ? 'Clear' : 'Rain'}</span>`;
+  els.btnTheme.innerHTML = `${pixelIcon(isDark ? 'sun' : 'moon')}<span class="px-dot px-dot--half" aria-hidden="true"></span><span>${themeNext}</span>`;
+  els.btnRain.innerHTML = `${pixelIcon(rainOn ? 'rain' : 'rainOff')}<span class="px-dot ${rainOn ? 'px-dot--filled' : ''}" aria-hidden="true"></span><span>${rainOn ? 'Clear' : 'Rain'}</span>`;
 
   els.btnTheme.setAttribute('aria-label', `Switch to ${themeNext.toLowerCase()} theme`);
   els.btnRain.setAttribute('aria-pressed', String(rainOn));
-  els.btnRain.setAttribute('aria-label', rainOn ? 'Turn rain off' : 'Turn rain on');
+  els.btnRain.setAttribute('aria-label', 'Rain'); // aria-pressed says whether it's on
 }
 
 function buildRainConfig() {
@@ -273,6 +274,11 @@ function applyTheme(themeId) {
   root.setProperty('--accent-soft', theme.accentSoft);
   root.setProperty('--control-border', theme.controlBorder);
   root.setProperty('--control-hover', theme.controlHover);
+
+  // Phone browsers tint their toolbar with this; follow the chosen theme, not just the system's
+  document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+    meta.setAttribute('content', theme.bg);
+  });
 
   refreshControlButtons();
 
