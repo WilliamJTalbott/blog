@@ -367,11 +367,6 @@ body {
   transform: translate(3px, 3px);
 }
 
-/* Phone header only; wider screens use the dot and label */
-.ctrl-icon {
-  display: none;
-}
-
 /* Crisp 6x6 pixel indicator inside buttons */
 .px-dot {
   width: 6px;
@@ -702,46 +697,18 @@ body {
     display: none;
   }
 
-  /* Icon-only controls; their names stay in aria-label */
   .ctrl-btn {
     position: relative;
     flex: none;
-    width: 34px;
-    height: 34px;
-    padding: 0;
+    width: 72px; /* fits the longest label, so toggling never shifts the buttons */
+    padding-inline: 0;
   }
 
+  /* Taller tap area without moving anything */
   .ctrl-btn::after {
     content: '';
     position: absolute;
-    inset: -5px;
-  }
-
-  .ctrl-btn > span {
-    display: none;
-  }
-
-  /* 11 units at 1.5px each, like .article-end-face */
-  .ctrl-icon {
-    display: block;
-    width: 16.5px;
-    height: 16.5px;
-    fill: currentColor;
-    shape-rendering: crispEdges;
-  }
-
-  /* Rain on: lit and held down. Rain off: raised and muted, with a struck-out icon. */
-  #btn-rain[aria-pressed='true'] {
-    color: var(--accent);
-    background: var(--accent-soft);
-    box-shadow: 1px 1px 0 var(--control-border);
-    transform: translate(2px, 2px);
-  }
-
-  .ctrl-btn:active,
-  #btn-rain[aria-pressed='true']:active {
-    box-shadow: 0 0 0 var(--accent);
-    transform: translate(3px, 3px);
+    inset: -6px -5px;
   }
 
   .atrium-spine {
@@ -777,5 +744,18 @@ body {
 
   .article-list-item::before {
     left: 20px;
+  }
+}
+
+/* Too narrow for the name and both labels: keep just the dots (names stay in aria-label) */
+@media (max-width: 359px) {
+  .ctrl-btn {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+  }
+
+  .ctrl-btn .px-dot + span {
+    display: none;
   }
 }
