@@ -445,6 +445,11 @@ body {
   text-wrap: balance;
 }
 
+/* Phone-only way back, beside a post's title; wider screens have .article-back */
+.article-title-back {
+  display: none;
+}
+
 .article-body {
   display: flex;
   flex-direction: column;
@@ -687,13 +692,6 @@ body {
     padding: 10px 0;
   }
 
-  /* On a post, Writing is the way back: an arrow where the current-page square would be */
-  body[data-view='post'] [data-nav='writing']::before {
-    content: '←';
-    content: '←' / ''; /* decorative, so screen readers skip it */
-    color: var(--accent);
-  }
-
   .site-subtitle {
     grid-area: 3 / 1 / auto / -1;
     padding-top: 10px;
@@ -734,8 +732,52 @@ body {
     grid-row: 2;
   }
 
-  /* The header's Writing link sits right above, so the back button is redundant.
-     That leaves the date on the left, as on the home page, or nothing (About). */
+  /* A pixel arrow beside the title replaces the back button. The title keeps its own
+     column, so a second line aligns with the first, not under the arrow. */
+  .article-title {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .article-title-back {
+    appearance: none;
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: none;
+    height: calc(1.14 * clamp(1.7rem, 2.9vw, 2.25rem)); /* the title's first line */
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--accent);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .article-title-back::after {
+    content: '';
+    position: absolute;
+    inset: -8px -10px -8px -18px;
+  }
+
+  .article-title-back:active {
+    color: var(--text);
+  }
+
+  .article-title-back:focus-visible {
+    outline: 1px dashed var(--accent);
+    outline-offset: 4px;
+  }
+
+  .article-title-back svg {
+    width: 13.5px;
+    height: 13.5px;
+    fill: currentColor;
+    shape-rendering: crispEdges;
+  }
+
+  /* That leaves the date on the left, as on the home page, or nothing (About). */
   .article-back,
   .article-eyebrow:not(:has(> span)) {
     display: none;

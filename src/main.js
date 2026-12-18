@@ -152,7 +152,12 @@ function renderPost(slug) {
           </button>
           <span>${post.date}</span>
         </div>
-        <h1>${post.title}</h1>
+        <div class="article-title">
+          <button type="button" class="article-title-back" data-back-writing aria-label="Back to writing">
+            <svg viewBox="0 0 9 9" aria-hidden="true"><path d="M4 0h1v1h-1zM3 1h2v1h-2zM2 2h2v1h-2zM1 3h2v1h-2zM0 4h9v1h-9zM1 5h2v1h-2zM2 6h2v1h-2zM3 7h2v1h-2zM4 8h1v1h-1z" /></svg>
+          </button>
+          <h1>${post.title}</h1>
+        </div>
       </header>
       <div class="article-body">
         ${blocks.join('')}
@@ -199,7 +204,9 @@ function renderAbout() {
 }
 
 function bindBackButton() {
-  els.stage.querySelector('[data-back-writing]')?.addEventListener('click', () => navigate('/'));
+  els.stage.querySelectorAll('[data-back-writing]').forEach((button) => {
+    button.addEventListener('click', () => navigate('/'));
+  });
 }
 
 /**
