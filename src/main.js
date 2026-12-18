@@ -152,8 +152,8 @@ function renderPost(slug) {
           .join('')}
       </div>
       <footer class="article-end" data-article-end>
-        <svg class="article-end-face" viewBox="0 0 14 14" aria-hidden="true">
-          <path fill-rule="evenodd" d="M3 0h8v1h2v2h1v8h-1v2h-2v1H3v-1H1v-2H0V3h1V1h2zM4 3v3h2V3zM8 3v3h2V3zM3 8v1h1v1h1v1h4v-1h1V9h1V8h-1v1H9v1H5V9H4V8z" />
+        <svg class="article-end-face" viewBox="0 0 11 11" aria-hidden="true">
+          <path fill-rule="evenodd" d="M2 0h7v1h1v1h1v7h-1v1H9v1H2v-1H1V9H0V2h1V1h1zM3 3v2h1V3zM7 3v2h1V3zM2 6v1h1v1h5V7h1V6H8v1H3V6z" />
         </svg>
         <span>Thanks for reading.</span>
       </footer>

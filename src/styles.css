@@ -531,11 +531,12 @@ body {
   transform: translateY(0);
 }
 
-/* Pixel smiley: an accent square with stepped corners and a face cut out, one unit per pixel */
+/* Pixel smiley: an accent square with stepped corners and a face cut out, 11 units at 1.5px
+   each, so every unit is a whole 3 device pixels on 2x screens */
 .article-end-face {
-  width: 14px;
-  height: 14px;
-  margin-top: 3px;
+  width: 16.5px;
+  height: 16.5px;
+  margin-top: 1.5px;
   fill: var(--accent);
   shape-rendering: crispEdges;
   opacity: 0.8;
