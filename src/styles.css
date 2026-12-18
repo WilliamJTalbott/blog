@@ -533,9 +533,9 @@ body {
 
 /* Pixel smiley: an accent square with stepped corners and a face cut out, one unit per pixel */
 .article-end-face {
-  width: 11px;
-  height: 11px;
-  margin-top: 4px;
+  width: 14px;
+  height: 14px;
+  margin-top: 3px;
   fill: var(--accent);
   shape-rendering: crispEdges;
   opacity: 0.8;
