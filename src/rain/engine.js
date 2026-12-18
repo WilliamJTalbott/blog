@@ -25,6 +25,10 @@ const smoothstep = (e0, e1, x) => {
 // still being read, so the rain stops where the reader is. Matches the CSS breakpoint.
 const layeredQuery = window.matchMedia('(max-width: 920px)');
 
+// Layered mode: a block fades as its bottom edge rises from FADE_START to FADE_END (px from the top).
+const FADE_START = 180;
+const FADE_END = 110;
+
 // What bright drops can land on in layered mode
 const LEDGE_SELECTOR =
   '.card-title, .article-head h1, .article-subhead, .article-para, .article-list-item';
@@ -201,6 +205,8 @@ export class RainEngine {
       if (r.width < 4 || r.height < 4) continue;
 
       let shelter = 1;
+      // The scroll ends on a post's last block, so it has nothing to make way for
+      const isLast = !isPermanent && el.parentElement.classList.contains('article-close');
       if (!isPermanent) {
         if (!this.rainEnabled) {
           el.style.opacity = '1';
@@ -208,13 +214,15 @@ export class RainEngine {
           // Continuous reading-zone shelter: 1.0 in active reading space, smoothly ramping to 0.0 near edges
           // On phones a paragraph can fill the screen, so it fades by its last line, not its first
           const topShelter = this.layered
-            ? smoothstep(40, 140, r.bottom)
+            ? isLast
+              ? 1
+              : smoothstep(FADE_END, FADE_START, r.bottom)
             : smoothstep(-24, 50, r.top);
           const bottomShelter = smoothstep(this.height - 6, this.height - 96, r.top);
           shelter = Math.min(topShelter, bottomShelter);
           el.style.opacity = (0.34 + 0.66 * shelter).toFixed(3);
         }
-        blocks.push({ el, top: r.top, bottom: r.bottom, shelter });
+        blocks.push({ el, top: r.top, bottom: r.bottom, shelter, isLast });
         if (this.rainEnabled) {
           if (shelter <= 0.015) continue;
         }
@@ -257,7 +265,9 @@ export class RainEngine {
     const nextLeads = new Set();
     const LEAD_TOP = 13; // midpoint of the top shelter fade, smoothstep(-24, 50)
     let leadIndex = this.layered
-      ? -1 // the fallback's bottom >= 90 is already the midpoint of the phone fade
+      ? blocks.findIndex(
+          (b) => (b.isLast || b.bottom >= (FADE_START + FADE_END) / 2) && b.top <= this.height - 48
+        )
       : blocks.findIndex((b) => b.top >= LEAD_TOP && b.top <= this.height - 48);
     if (leadIndex === -1) {
       leadIndex = blocks.findIndex((b) => b.bottom >= 90 && b.top <= this.height - 48);
