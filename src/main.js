@@ -56,7 +56,7 @@ function postCardHtml(post, { featured = false, extraClass = '' } = {}) {
 
 function updateNavActiveState(view) {
   document.body.dataset.view = view; // the phone header shows the intro on the home page only
-  const isWriting = view === 'writing' || view === 'post';
+  const isWriting = view === 'writing'; // not on a post: there the link is the way back
   const isAbout = view === 'about';
 
   document.querySelectorAll('[data-nav="writing"]').forEach((el) => {
