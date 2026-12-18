@@ -734,6 +734,7 @@ body {
     width: fit-content;
     justify-content: flex-start;
     gap: 8px;
+    color: var(--accent);
   }
 
   .article-eyebrow:not(:has(> span)),
@@ -753,8 +754,9 @@ body {
     cursor: pointer;
   }
 
-  .article-eyebrow:has(.article-back:active) {
-    color: var(--accent);
+  .article-eyebrow:has(.article-back:active),
+  .article-back:active {
+    color: var(--text);
   }
 }
 
