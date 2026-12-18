@@ -206,7 +206,10 @@ export class RainEngine {
           el.style.opacity = '1';
         } else {
           // Continuous reading-zone shelter: 1.0 in active reading space, smoothly ramping to 0.0 near edges
-          const topShelter = smoothstep(-24, 50, r.top);
+          // On phones a paragraph can fill the screen, so it fades by its last line, not its first
+          const topShelter = this.layered
+            ? smoothstep(40, 140, r.bottom)
+            : smoothstep(-24, 50, r.top);
           const bottomShelter = smoothstep(this.height - 6, this.height - 96, r.top);
           shelter = Math.min(topShelter, bottomShelter);
           el.style.opacity = (0.34 + 0.66 * shelter).toFixed(3);
@@ -253,7 +256,9 @@ export class RainEngine {
     // reaching into it (bottom >= 90px from top).
     const nextLeads = new Set();
     const LEAD_TOP = 13; // midpoint of the top shelter fade, smoothstep(-24, 50)
-    let leadIndex = blocks.findIndex((b) => b.top >= LEAD_TOP && b.top <= this.height - 48);
+    let leadIndex = this.layered
+      ? -1 // the fallback's bottom >= 90 is already the midpoint of the phone fade
+      : blocks.findIndex((b) => b.top >= LEAD_TOP && b.top <= this.height - 48);
     if (leadIndex === -1) {
       leadIndex = blocks.findIndex((b) => b.bottom >= 90 && b.top <= this.height - 48);
     }
@@ -346,12 +351,14 @@ export class RainEngine {
         left = Math.min(left, line.left);
         right = Math.max(right, line.right);
       }
-      if (top === Infinity || top < 4) continue;
+      if (top === Infinity) continue;
       // Titles catch rain only where their text is. Paragraphs catch all of it, even
       // off-screen, or slanted drops would drift in from the side below the roof.
       if (el.matches('.article-para, .article-list-item')) {
         left = -Infinity;
         right = Infinity;
+        // Still the roof once its first line has scrolled off: the rain stops out of sight
+        top = Math.max(top, -9);
       }
       const shelter = shelters.get(el.closest('[data-rain-block]')) ?? 1;
       next.push(this._ledge(el, box.top, left, right, top + 1, shelter));
