@@ -279,7 +279,7 @@ export class RainEngine {
 
     if (this.layered) this._syncLayered(blocks, next);
 
-    // Reveal the quiet "Thanks for reading." footer once the reader reaches the final paragraph or bottom of scroll
+    // Reveal the quiet "Thanks for reading!" footer once the reader reaches the final paragraph or bottom of scroll
     const articleEnd = document.querySelector('[data-article-end]');
     if (articleEnd) {
       const bodyBlocks = document.querySelectorAll('.article-body [data-rain-block]');

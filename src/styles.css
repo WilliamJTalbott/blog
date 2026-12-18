@@ -529,7 +529,7 @@ body {
   min-height: calc(100vh - var(--page-pad-bottom) - var(--shell-pad-bottom) - var(--end-gap));
 }
 
-/* Quiet "Thanks for reading." reveal */
+/* Quiet "Thanks for reading!" reveal */
 .article-end {
   display: flex;
   align-items: center;
