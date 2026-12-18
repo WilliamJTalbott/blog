@@ -20,18 +20,24 @@ const smoothstep = (e0, e1, x) => {
 
 // In the single-column layout text fills the screen, so there is no open air to
 // rain through. There the rain is "layered" instead: the canvas sits behind the
-// text, most drops are a faint backdrop, and a few bright ones break on ledges
-// (titles, subheads, the paragraph being read). Matches the CSS breakpoint.
+// text with a faint backdrop, while bright drops break on ledges (titles, subheads,
+// paragraphs) and fall in front of blocks that are fading out, on a second canvas
+// above the text. Matches the CSS breakpoint.
 const layeredQuery = window.matchMedia('(max-width: 920px)');
 
 // What bright drops can land on in layered mode
 const LEDGE_SELECTOR =
-  '.card-title, .article-head h1, .article-subhead, .article-para.is-rain-lead, .article-list-item.is-rain-lead';
+  '.card-title, .article-head h1, .article-subhead, .article-para, .article-list-item';
 
 export class RainEngine {
   constructor(canvas, initialConfig) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d', { alpha: true });
+    this.frontCanvas = document.createElement('canvas');
+    this.frontCanvas.className = 'rain-front';
+    this.frontCanvas.setAttribute('aria-hidden', 'true');
+    canvas.after(this.frontCanvas);
+    this.frontCtx = this.frontCanvas.getContext('2d', { alpha: true });
     this.config = { ...initialConfig };
 
     this.width = window.innerWidth;
@@ -124,12 +130,16 @@ export class RainEngine {
       if (this.rainEnabled) this._seedDrops();
     }
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
-    this.canvas.width = Math.floor(this.width * this.dpr);
-    this.canvas.height = Math.floor(this.canvasHeight * this.dpr);
-    this.canvas.style.width = `${this.width}px`;
-    this.canvas.style.height = `${this.canvasHeight}px`;
-    this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    this.ctx.imageSmoothingEnabled = false;
+    for (const canvas of [this.canvas, this.frontCanvas]) {
+      const inUse = canvas === this.canvas || this.layered;
+      canvas.width = inUse ? Math.floor(this.width * this.dpr) : 0;
+      canvas.height = inUse ? Math.floor(this.canvasHeight * this.dpr) : 0;
+      canvas.style.width = `${this.width}px`;
+      canvas.style.height = `${this.canvasHeight}px`;
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      ctx.imageSmoothingEnabled = false;
+    }
   }
 
   setConfig(nextConfig, { debugStroke, resetWeather = false } = {}) {
@@ -190,10 +200,6 @@ export class RainEngine {
 
       if (r.width < 4 || r.height < 4) continue;
 
-      if (!isPermanent) {
-        blocks.push({ el, top: r.top, bottom: r.bottom });
-      }
-
       let shelter = 1;
       if (!isPermanent) {
         if (!this.rainEnabled) {
@@ -204,7 +210,9 @@ export class RainEngine {
           const bottomShelter = smoothstep(this.height - 6, this.height - 96, r.top);
           shelter = Math.min(topShelter, bottomShelter);
           el.style.opacity = (0.34 + 0.66 * shelter).toFixed(3);
-
+        }
+        blocks.push({ el, top: r.top, bottom: r.bottom, shelter });
+        if (this.rainEnabled) {
           if (shelter <= 0.015) continue;
         }
       }
@@ -308,18 +316,18 @@ export class RainEngine {
     this.textRects = [];
 
     // Trim each block's padding so the gaps between paragraphs stay brighter
-    const addText = (r) => {
+    const addText = (r, shelter) => {
       if (r.bottom < 0 || r.top > this.canvasHeight) return;
-      this.textRects.push({ left: r.left + 12, right: r.right - 12, top: r.top + 9, bottom: r.bottom - 9 });
+      this.textRects.push({ left: r.left + 12, right: r.right - 12, top: r.top + 9, bottom: r.bottom - 9, shelter });
     };
-    for (const b of blocks) addText(b.el.getBoundingClientRect());
+    for (const b of blocks) addText(b.el.getBoundingClientRect(), b.shelter);
 
     const header = document.querySelector('[data-rain-collider]');
     if (header) {
       const r = header.getBoundingClientRect();
-      addText(r);
+      addText(r, 1);
       if (r.bottom > 0) {
-        next.push(this._ledge(header, r.top, r.left, r.right, r.bottom, 0.16));
+        next.push(this._ledge(header, r.top, r.left, r.right, r.bottom, 0.12));
       }
     }
 
@@ -341,8 +349,10 @@ export class RainEngine {
         right = Math.max(right, line.right);
       }
       if (top === Infinity || top < 4) continue;
-      const isText = el.classList.contains('is-rain-lead') && !el.matches('.article-subhead');
-      next.push(this._ledge(el, box.top, left, right, top + 1, isText ? 0.6 : 0.8));
+      const { title, lead, text } = this.config.layered.catchChance;
+      const isText = el.matches('.article-para, .article-list-item');
+      const chance = !isText ? title : el.classList.contains('is-rain-lead') ? lead : text;
+      next.push(this._ledge(el, box.top, left, right, top + 1, chance));
     }
   }
 
@@ -365,11 +375,11 @@ export class RainEngine {
     };
   }
 
-  _isBehindText(x, y) {
+  _textRectAt(x, y) {
     for (const r of this.textRects) {
-      if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return true;
+      if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return r;
     }
-    return false;
+    return null;
   }
 
   _targetDropCount() {
@@ -478,6 +488,7 @@ export class RainEngine {
       vx,
       vy,
       backdrop,
+      frontness: Math.random(), // falls in front of blocks whose shelter is below this
       speedScale,
       len: this.config.dropLength * lengthScale * (0.78 + Math.random() * 0.48),
       depth,
@@ -723,7 +734,7 @@ export class RainEngine {
             d.passed.add(c.id);
             continue;
           }
-          this._spawnSplash(ix, c.top, 0, -1, c);
+          this._spawnSplash(ix, c.top, 0, -1, c, this.config.layered.splashScale);
           hit = true;
           break;
         }
@@ -963,7 +974,8 @@ export class RainEngine {
   }
 
   _render() {
-    const ctx = this.ctx;
+    let ctx = this.ctx;
+    if (this.layered) this.frontCtx.clearRect(0, 0, this.width, this.canvasHeight);
     ctx.clearRect(0, 0, this.width, this.canvasHeight);
 
     const px = this.config.pixelSize;
@@ -1051,17 +1063,23 @@ export class RainEngine {
         const gx = Math.floor(sx / px) * px;
         const gy = Math.floor(sy / px) * px;
         let tailAlpha = baseAlpha * (1 - t * 0.8);
-        if (this.layered && this._isBehindText(gx, gy)) {
-          tailAlpha *= d.backdrop
-            ? this.config.layeredAlpha.backdropBehindText
-            : this.config.layeredAlpha.brightBehindText;
+        if (this.layered) {
+          ctx = this.ctx;
+          const text = this._textRectAt(gx, gy);
+          if (text && !d.backdrop && d.frontness > text.shelter) {
+            ctx = this.frontCtx;
+          } else if (text) {
+            tailAlpha *= d.backdrop
+              ? this.config.layeredAlpha.backdropBehindText
+              : this.config.layeredAlpha.brightBehindText;
+          }
         }
         if (tailAlpha <= 0.02) continue;
 
-        if (useHardShadow && !this.layered) {
+        if (useHardShadow && (!this.layered || !d.backdrop)) {
           const sgx = gx + shDx;
           const sgy = gy + shDy;
-          if (!this._isOccludedForDrop(sgx + px * 0.5, sgy + px * 0.5, d)) {
+          if (this.layered || !this._isOccludedForDrop(sgx + px * 0.5, sgy + px * 0.5, d)) {
             const sa = Math.min(0.9, tailAlpha * shadowStrength * shScale * 1.45);
             ctx.fillStyle = `rgba(${shr}, ${shg}, ${shb}, ${sa.toFixed(3)})`;
             ctx.fillRect(sgx, sgy, px, px);
@@ -1104,6 +1122,8 @@ export class RainEngine {
         ctx.fillRect(gx, gy - px, px, px);
       }
     }
+
+    if (this.layered) ctx = this.frontCtx;
 
     // 5. Render split water droplets (strictly locked to the same `px` pixel grid at all times)
     for (let i = 0; i < this.splashes.length; i++) {
