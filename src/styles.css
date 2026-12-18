@@ -510,7 +510,7 @@ body {
 .article-end {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   padding: 56px 30px 0;
   /* Tall enough that even a one-line final paragraph can scroll up to the
      reading-lead line (engine.js: lead = first block with bottom >= 90px). */
