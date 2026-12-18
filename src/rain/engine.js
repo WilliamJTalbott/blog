@@ -18,6 +18,16 @@ const smoothstep = (e0, e1, x) => {
   return t * t * (3 - 2 * t);
 };
 
+// In the single-column layout text fills the screen, so there is no open air to
+// rain through. There the rain is "layered" instead: the canvas sits behind the
+// text, most drops are a faint backdrop, and a few bright ones break on ledges
+// (titles, subheads, the paragraph being read). Matches the CSS breakpoint.
+const layeredQuery = window.matchMedia('(max-width: 920px)');
+
+// What bright drops can land on in layered mode
+const LEDGE_SELECTOR =
+  '.card-title, .article-head h1, .article-subhead, .article-para.is-rain-lead, .article-list-item.is-rain-lead';
+
 export class RainEngine {
   constructor(canvas, initialConfig) {
     this.canvas = canvas;
@@ -28,7 +38,10 @@ export class RainEngine {
     this.height = window.innerHeight;
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
 
+    this.layered = layeredQuery.matches;
+    this.canvasHeight = this.height;
     this.colliders = [];
+    this.textRects = []; // layered mode: where text is, so rain dims behind it
     this.drops = [];
     this.splashes = [];
     this.rimSpots = [];
@@ -84,6 +97,8 @@ export class RainEngine {
   }
 
   _onPointerMove(e) {
+    // A finger has no resting position, so a tap must not leave a hover behind
+    if (e.pointerType === 'touch') return;
     this.pointer.x = e.clientX;
     this.pointer.y = e.clientY;
     this.pointer.active = true;
@@ -96,13 +111,23 @@ export class RainEngine {
   }
 
   _resize() {
+    const sameWidth = this.width === window.innerWidth;
     this.width = window.innerWidth;
     this.height = window.innerHeight;
+    // Phone browsers grow and shrink the viewport as their toolbar hides. Keep the
+    // tallest size seen, so the rain always reaches the bottom of the screen.
+    this.canvasHeight =
+      layeredQuery.matches && sameWidth ? Math.max(this.canvasHeight, this.height) : this.height;
+    if (this.layered !== layeredQuery.matches) {
+      this.layered = layeredQuery.matches;
+      this.splashes = [];
+      if (this.rainEnabled) this._seedDrops();
+    }
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.canvas.width = Math.floor(this.width * this.dpr);
-    this.canvas.height = Math.floor(this.height * this.dpr);
+    this.canvas.height = Math.floor(this.canvasHeight * this.dpr);
     this.canvas.style.width = `${this.width}px`;
-    this.canvas.style.height = `${this.height}px`;
+    this.canvas.style.height = `${this.canvasHeight}px`;
     this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     this.ctx.imageSmoothingEnabled = false;
   }
@@ -239,6 +264,8 @@ export class RainEngine {
       blocks[i].el.classList.toggle('is-rain-lead', nextLeads.has(blocks[i].el));
     }
 
+    if (this.layered) this._syncLayered(blocks, next);
+
     // Reveal the quiet "Thanks for reading." footer once the reader reaches the final paragraph or bottom of scroll
     const articleEnd = document.querySelector('[data-article-end]');
     if (articleEnd) {
@@ -275,13 +302,87 @@ export class RainEngine {
     this._needsColliderSync = false;
   }
 
+  /** Layered mode: swap the block colliders for text-dimming rects and thin ledges. */
+  _syncLayered(blocks, next) {
+    next.length = 0;
+    this.textRects = [];
+
+    // Trim each block's padding so the gaps between paragraphs stay brighter
+    const addText = (r) => {
+      if (r.bottom < 0 || r.top > this.canvasHeight) return;
+      this.textRects.push({ left: r.left + 12, right: r.right - 12, top: r.top + 9, bottom: r.bottom - 9 });
+    };
+    for (const b of blocks) addText(b.el.getBoundingClientRect());
+
+    const header = document.querySelector('[data-rain-collider]');
+    if (header) {
+      const r = header.getBoundingClientRect();
+      addText(r);
+      if (r.bottom > 0) {
+        next.push(this._ledge(header, r.top, r.left, r.right, r.bottom, 0.16));
+      }
+    }
+
+    const range = document.createRange();
+    for (const el of document.querySelectorAll(LEDGE_SELECTOR)) {
+      const box = el.getBoundingClientRect();
+      if (box.bottom < 0 || box.top > this.height) continue;
+
+      // The ledge is the first line of text itself, not the padded block around it
+      range.selectNodeContents(el);
+      let top = Infinity;
+      let left = Infinity;
+      let right = -Infinity;
+      for (const line of range.getClientRects()) {
+        if (line.width < 1) continue;
+        if (top === Infinity) top = line.top;
+        if (line.top > top + line.height * 0.5) break;
+        left = Math.min(left, line.left);
+        right = Math.max(right, line.right);
+      }
+      if (top === Infinity || top < 4) continue;
+      const isText = el.classList.contains('is-rain-lead') && !el.matches('.article-subhead');
+      next.push(this._ledge(el, box.top, left, right, top + 1, isText ? 0.6 : 0.8));
+    }
+  }
+
+  _ledge(el, anchorTop, left, right, top, catchChance) {
+    return {
+      id: el, // stable across syncs, so a drop decides only once per ledge
+      el,
+      anchorTop,
+      catchChance,
+      left,
+      right,
+      effectiveRight: right,
+      top,
+      bottom: top + 1,
+      width: right - left,
+      height: 1,
+      shelter: 1,
+      isPermanent: true,
+      hovered: false,
+    };
+  }
+
+  _isBehindText(x, y) {
+    for (const r of this.textRects) {
+      if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return true;
+    }
+    return false;
+  }
+
   _targetDropCount() {
+    if (this.layered) {
+      const area = (this.width * this.canvasHeight) / (390 * 844);
+      return Math.round(this.config.layered.count * clamp(area, 0.7, 2.6) * (this.config.density / 1.3));
+    }
     const areaFactor = (this.width * this.height) / (1280 * 800);
     const base = 185 * clamp(areaFactor, 0.55, 2.2);
     return Math.round(base * clamp(this.config.density, 0.2, 2.5));
   }
 
-  _seedAndWarmup() {
+  _seedDrops() {
     const target = this._targetDropCount();
     this.drops = [];
     for (let i = 0; i < target; i++) {
@@ -290,6 +391,10 @@ export class RainEngine {
       d.y = -Math.random() * (this.height * 1.15);
       this.drops.push(d);
     }
+  }
+
+  _seedAndWarmup() {
+    this._seedDrops();
 
     // Pre-simulate ~1.6s of real sky rain so frame 1 is already physically authentic
     const step = 1 / 60;
@@ -351,7 +456,10 @@ export class RainEngine {
   _createSkyDrop() {
     const slantRad = (this.config.slantDeg * Math.PI) / 180;
     const speedJitter = 0.8 + Math.random() * 0.4;
-    const vy = this.config.speed * speedJitter;
+    const backdrop = this.layered && Math.random() > this.config.layered.brightShare;
+    const speedScale = backdrop ? this.config.layered.backdropSpeed : 1;
+    const lengthScale = backdrop ? this.config.layered.backdropLength : 1;
+    const vy = this.config.speed * speedJitter * speedScale;
     const vx = -Math.tan(slantRad) * vy;
 
     // Wide horizontal spawn span so slanted rain enters cleanly from top & windward side
@@ -369,7 +477,9 @@ export class RainEngine {
       y,
       vx,
       vy,
-      len: this.config.dropLength * (0.78 + Math.random() * 0.48),
+      backdrop,
+      speedScale,
+      len: this.config.dropLength * lengthScale * (0.78 + Math.random() * 0.48),
       depth,
       mistFade: 1,
       skipped: new Set(),
@@ -384,7 +494,7 @@ export class RainEngine {
     const snappedSurfaceY = Math.floor(y / px) * px;
 
     const anchorEl = collider?.el || null;
-    const anchorTop = collider?.top ?? null;
+    const anchorTop = collider?.anchorTop ?? collider?.top ?? null;
 
     // Ultra-brief 1-cell contact glint at the exact split point
     this.splashes.push({
@@ -590,7 +700,7 @@ export class RainEngine {
     // 1. Update sky raindrops (iterate backwards so storm-clearing splice is safe)
     for (let i = this.drops.length - 1; i >= 0; i--) {
       const d = this.drops[i];
-      const targetVy = this.config.speed * (0.8 + (d.depth - 0.72) * 0.9);
+      const targetVy = this.config.speed * d.speedScale * (0.8 + (d.depth - 0.72) * 0.9);
       d.vy += (targetVy - d.vy) * 0.15;
       d.vx = -tanSlant * d.vy;
       if (d.mistFade < 1) {
@@ -603,6 +713,28 @@ export class RainEngine {
       const y1 = y0 + d.vy * dt;
 
       let hit = false;
+
+      if (this.layered) {
+        for (const c of d.backdrop ? [] : this.colliders) {
+          if (y0 > c.top || y1 < c.top || d.passed.has(c.id)) continue;
+          const ix = x0 + (x1 - x0) * ((c.top - y0) / (y1 - y0 || 1));
+          if (ix < c.left || ix > c.right) continue;
+          if (Math.random() > c.catchChance) {
+            d.passed.add(c.id);
+            continue;
+          }
+          this._spawnSplash(ix, c.top, 0, -1, c);
+          hit = true;
+          break;
+        }
+        if (hit || y1 > this.canvasHeight + 60 || x1 < -180 || x1 > this.width + 180) {
+          this._recycleDrop(i);
+        } else {
+          d.x = x1;
+          d.y = y1;
+        }
+        continue;
+      }
 
       // Optional cursor umbrella collision (only in open air)
       if (
@@ -832,7 +964,7 @@ export class RainEngine {
 
   _render() {
     const ctx = this.ctx;
-    ctx.clearRect(0, 0, this.width, this.height);
+    ctx.clearRect(0, 0, this.width, this.canvasHeight);
 
     const px = this.config.pixelSize;
     const dr = Math.round(this._curDrop[0]);
@@ -900,7 +1032,12 @@ export class RainEngine {
 
     for (let i = 0; i < this.drops.length; i++) {
       const d = this.drops[i];
-      const baseAlpha = this.config.dropAlpha * d.depth * (d.mistFade ?? 1);
+      const layerAlpha = this.layered
+        ? d.backdrop
+          ? this.config.layeredAlpha.backdrop
+          : this.config.layeredAlpha.bright
+        : this.config.dropAlpha;
+      const baseAlpha = layerAlpha * d.depth * (d.mistFade ?? 1);
       const steps = Math.max(2, Math.round(d.len / px));
 
       for (let s = 0; s < steps; s++) {
@@ -909,14 +1046,19 @@ export class RainEngine {
         const sx = d.x + s * px * tanSlant;
 
         // Guarantee 100% dry active interiors, while letting passed-through drops fall visibly in front
-        if (this._isOccludedForDrop(sx, sy, d)) continue;
+        if (!this.layered && this._isOccludedForDrop(sx, sy, d)) continue;
 
         const gx = Math.floor(sx / px) * px;
         const gy = Math.floor(sy / px) * px;
-        const tailAlpha = baseAlpha * (1 - t * 0.8);
+        let tailAlpha = baseAlpha * (1 - t * 0.8);
+        if (this.layered && this._isBehindText(gx, gy)) {
+          tailAlpha *= d.backdrop
+            ? this.config.layeredAlpha.backdropBehindText
+            : this.config.layeredAlpha.brightBehindText;
+        }
         if (tailAlpha <= 0.02) continue;
 
-        if (useHardShadow) {
+        if (useHardShadow && !this.layered) {
           const sgx = gx + shDx;
           const sgy = gy + shDy;
           if (!this._isOccludedForDrop(sgx + px * 0.5, sgy + px * 0.5, d)) {

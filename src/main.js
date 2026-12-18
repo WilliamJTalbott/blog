@@ -55,6 +55,7 @@ function postCardHtml(post, { featured = false, extraClass = '' } = {}) {
 }
 
 function updateNavActiveState(view) {
+  document.body.dataset.view = view; // the phone header shows the intro on the home page only
   const isWriting = view === 'writing' || view === 'post';
   const isAbout = view === 'about';
 

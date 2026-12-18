@@ -627,11 +627,16 @@ body {
   transform: scale(1);
 }
 
-/* Responsive */
+/* Responsive: one column. Rain falls behind the text here (layeredQuery in
+   engine.js uses the same breakpoint), and the rail becomes a compact header. */
 @media (max-width: 920px) {
+  #rain-canvas {
+    z-index: 1;
+  }
+
   .layout-atrium {
-    grid-template-columns: 1fr;
-    gap: 32px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
   }
 
   .right-rail {
@@ -640,7 +645,82 @@ body {
     justify-self: stretch;
     position: static;
     width: 100%;
-    padding: 16px 20px;
+    padding: 12px 30px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    row-gap: 6px;
+  }
+
+  .site-brand {
+    display: contents;
+  }
+
+  .site-title-link {
+    grid-area: 1 / 1;
+    justify-self: start;
+  }
+
+  .ctrl-group {
+    grid-area: 1 / 2;
+    width: auto;
+  }
+
+  .site-nav {
+    grid-area: 2 / 1 / auto / -1;
+    margin: 0;
+  }
+
+  /* Taller tap area without moving anything */
+  .nav-link {
+    padding: 10px 0;
+  }
+
+  .site-subtitle {
+    grid-area: 3 / 1 / auto / -1;
+    padding-top: 10px;
+    max-width: 52ch;
+  }
+
+  body:not([data-view='writing']) .site-subtitle {
+    display: none;
+  }
+
+  /* Icon-only controls; their names stay in aria-label */
+  .ctrl-btn {
+    position: relative;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+  }
+
+  .ctrl-btn::after {
+    content: '';
+    position: absolute;
+    inset: -5px;
+  }
+
+  .ctrl-btn .px-dot + span {
+    display: none;
+  }
+
+  .ctrl-btn .px-dot {
+    width: 10px;
+    height: 10px;
+  }
+
+  /* Three pixel raindrops, faded while the rain is off */
+  #btn-rain .px-dot {
+    width: 2px;
+    height: 6px;
+    border: 0;
+    background: currentColor;
+    box-shadow: -5px -3px 0 currentColor, 5px 3px 0 currentColor;
+  }
+
+  #btn-rain[aria-pressed='false'] .px-dot {
+    opacity: 0.35;
   }
 
   .atrium-spine {
@@ -655,14 +735,26 @@ body {
   }
 
   .page-shell {
-    padding: 28px 18px var(--shell-pad-bottom);
+    padding: 14px 6px var(--shell-pad-bottom);
   }
 
+  .right-rail,
   .rain-card,
   .rain-card--featured,
   .article-head,
-  .article-para {
+  .article-subhead,
+  .article-para,
+  .article-end {
     padding-left: 18px;
     padding-right: 18px;
+  }
+
+  .article-list-item {
+    padding-left: 38px;
+    padding-right: 18px;
+  }
+
+  .article-list-item::before {
+    left: 20px;
   }
 }

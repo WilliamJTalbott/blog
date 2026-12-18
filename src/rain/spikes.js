@@ -26,6 +26,7 @@ export const THEMES = {
       rimColor: [164, 204, 232],
       shadowColor: [4, 7, 11],
       shadowStrength: 0.72,
+      layeredAlpha: { backdrop: 0.24, backdropBehindText: 0.55, bright: 0.6, brightBehindText: 0.3 },
     },
   },
   light: {
@@ -49,6 +50,7 @@ export const THEMES = {
       rimColor: [56, 82, 108],
       shadowColor: [128, 122, 112],
       shadowStrength: 0.18,
+      layeredAlpha: { backdrop: 0.17, backdropBehindText: 0.55, bright: 0.5, brightBehindText: 0.25 },
     },
   },
 };
@@ -71,6 +73,9 @@ export const BASE_RAIN_PHYSICS = {
   cursorUmbrella: true,
   shadowStyle: 'harshPixel',
   transitionMode: 'porosity',
+  // Single-column (phone) rain: see layeredQuery in engine.js.
+  // count is drops on a 390x844 screen; backdrop values scale speed and dropLength.
+  layered: { count: 96, brightShare: 0.28, backdropSpeed: 0.55, backdropLength: 2 },
 };
 
 export const TRANSITION_MODES = {
