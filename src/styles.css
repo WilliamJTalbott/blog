@@ -754,6 +754,17 @@ body {
     cursor: pointer;
   }
 
+  /* The button's own text is only the arrow, so an underline would miss the date */
+  .article-back:hover,
+  .article-back:focus-visible {
+    text-decoration: none;
+  }
+
+  .article-back:focus-visible::after {
+    outline: 1px dashed var(--accent);
+    outline-offset: -6px;
+  }
+
   .article-eyebrow:has(.article-back:active),
   .article-back:active {
     color: var(--text);
